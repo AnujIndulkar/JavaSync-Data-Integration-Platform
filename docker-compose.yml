@@ -1,0 +1,15 @@
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: javasync-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD first}
+      MYSQL_DATABASE: javasync
+    ports:
+      - "3306:3306"
+    volumes:
+      - javasync_data:/var/lib/mysql
+
+volumes:
+  javasync_data:

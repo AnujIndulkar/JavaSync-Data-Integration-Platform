@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+javasync:
+  scheduler:
+    enabled: ${SCHEDULER_ENABLED:false}
+    fixed-delay-ms: ${SCHEDULER_DELAY_MS:60000}

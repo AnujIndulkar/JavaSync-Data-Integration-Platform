@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.env
+.DS_Store
+
+# Local configuration and secrets
+application-local.yml
+.env.*
+!.env.example
