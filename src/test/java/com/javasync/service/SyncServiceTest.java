@@ -13,6 +13,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
@@ -96,7 +99,10 @@ class SyncServiceTest {
         SyncExecution result = syncService.run(1L);
 
         assertEquals(SyncStatus.FAILED, result.getStatus());
-        assertEquals("External API failed", result.getMessage());
+        assertEquals(
+                "Sync failed. Check application logs for details.",
+                result.getMessage()
+        );
 
         assertNotNull(result.getStartedAt());
         assertNotNull(result.getFinishedAt());
@@ -109,12 +115,17 @@ class SyncServiceTest {
 
         when(sources.findById(99L)).thenReturn(Optional.empty());
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
                 () -> syncService.run(99L)
         );
 
-        assertEquals("Source not found: 99", exception.getMessage());
+        assertEquals(
+                HttpStatus.NOT_FOUND,
+                exception.getStatusCode()
+        );
+
+        assertEquals("Source not found", exception.getReason());
 
         verify(executions, never()).save(any(SyncExecution.class));
         verifyNoInteractions(engine);

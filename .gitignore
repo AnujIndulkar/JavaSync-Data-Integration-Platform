@@ -1,10 +1,22 @@
+
+# Maven
 target/
+
+# IntelliJ IDEA
 .idea/
 *.iml
-.env
-.DS_Store
 
-# Local configuration and secrets
-application-local.yml
+# Environment files and secrets
+.env
 .env.*
 !.env.example
+
+# Local application configuration
+application-local.yml
+application-local.yaml
+**/application-local.yml
+**/application-local.yaml
+
+# OS files
+.DS_Store
+Thumbs.db

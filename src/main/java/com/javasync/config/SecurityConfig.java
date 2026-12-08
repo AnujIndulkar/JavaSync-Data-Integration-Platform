@@ -46,10 +46,14 @@ public class SecurityConfig {
             throws Exception {
 
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource())
+                )
                 .csrf(csrf -> csrf.disable())
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -61,12 +65,24 @@ public class SecurityConfig {
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 )
-                .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint((request, response, exception) ->
-                                response.sendError(
-                                        HttpStatus.UNAUTHORIZED.value(),
-                                        "Authentication required"
+                .exceptionHandling(exceptions ->
+                        exceptions.authenticationEntryPoint(
+                                        (request, response, exception) -> {
+                                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                                            response.setContentType("application/json");
+                                            response.getWriter().write(
+                                                    "{\"error\":\"Authentication required\"}"
+                                            );
+                                        }
                                 )
+                                .accessDeniedHandler(
+                                        (request, response, exception) -> {
+                                            response.setStatus(HttpStatus.FORBIDDEN.value());
+                                            response.setContentType("application/json");
+                                            response.getWriter().write(
+                                                    "{\"error\":\"Access denied\"}"
+                                            );
+                                        }
                         )
                 );
 
@@ -96,9 +112,14 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
-        );
+        String allowedOrigin =
+                System.getenv("CORS_ALLOWED_ORIGIN");
+
+        if (allowedOrigin == null || allowedOrigin.isBlank()) {
+            allowedOrigin = "http://localhost:5173";
+        }
+
+        configuration.setAllowedOrigins(List.of(allowedOrigin));
 
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
